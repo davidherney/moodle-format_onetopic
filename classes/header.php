@@ -233,7 +233,7 @@ class header implements \core\output\renderable, \core\output\templatable {
      * @return \format_onetopic\tabs an object with tabs information
      */
     private function get_tabs(course_modinfo $modinfo, \core\output\renderer_base $output): \format_onetopic\tabs {
-        global $section;
+        global $CFG, $section;
 
         if ($section && $section > 0) {
             $displaysection = $section;
@@ -250,6 +250,11 @@ class header implements \core\output\renderable, \core\output\templatable {
         $numsections = count($sections);
         $enablecustomstyles = get_config('format_onetopic', 'enablecustomstyles');
         $anchortotabstree = get_config('format_onetopic', 'anchortotabstree');
+
+        // Users who bypass access restrictions must be told when a section is restricted for others,
+        // even if they meet the conditions themselves.
+        $checkrestrictionsforall = !empty($CFG->enableavailability)
+            && has_capability('moodle/course:ignoreavailabilityrestrictions', \context_course::instance($course->id));
 
         // Init custom tabs.
         $localsection = 0;
@@ -299,8 +304,16 @@ class header implements \core\output\renderable, \core\output\templatable {
             $sectionname = get_section_name($course, $thissection);
             $title = $sectionname;
 
-            if (!$thissection->visible || !$thissection->available) {
+            if (!$thissection->visible) {
+                // The section is hidden: students can't see it.
                 $title .= ': ' . get_string('hiddenfromstudents');
+            } else if (
+                !$thissection->available
+                || ($checkrestrictionsforall && !(new \core_availability\info_section($thissection))->is_available_for_all())
+            ) {
+                // The section is visible but has access restrictions: either the current user doesn't meet them,
+                // or the current user bypasses them and they may prevent other users (e.g. students) from accessing it.
+                $title .= ': ' . get_string('restrictedaccess', 'format_onetopic');
             }
 
             $tabicons = [];
