@@ -283,7 +283,6 @@ class header implements \core\output\renderable, \core\output\templatable {
                     $childtab = $tabs->get_childbysection($cm->sectionnum);
                     if ($childtab) {
                         $childtab->selected = true;
-                        $childtab->cssstyles = 'color: red;';
 
                         if ($childtab->parenttab) {
                             $childtab->parenttab->selected = true;
