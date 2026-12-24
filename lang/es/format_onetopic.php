@@ -112,6 +112,7 @@ $string['page-course-view-topics-x'] = 'Alguna página de curso en formato oneto
 $string['plugin_description'] = 'Las secciones del curso se muestran separadas en pestañas.';
 $string['pluginname'] = 'Temas en pestañas';
 $string['privacy:metadata'] = 'El formato Temas en pestañas no almacena datos personales.';
+$string['restrictedaccess'] = 'Acceso restringido';
 $string['scope_mod'] = 'Módulos';
 $string['scope_scorm'] = 'Reproductor de SCORM';
 $string['sectionname'] = 'Tema';

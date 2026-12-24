@@ -142,6 +142,7 @@ $string['page-course-view-topics-x'] = 'Any course page in onetopic format';
 $string['plugin_description'] = 'Course sections are displayed separately in tabs.';
 $string['pluginname'] = 'Onetopic format';
 $string['privacy:metadata'] = 'The Onetopic format plugin does not store any personal data.';
+$string['restrictedaccess'] = 'Access restricted';
 $string['scope_mod'] = 'Modules';
 $string['scope_scorm'] = 'SCORM Player';
 $string['sectionname'] = 'Topic';
