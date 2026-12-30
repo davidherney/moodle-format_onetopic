@@ -129,6 +129,7 @@ final class delegatedsection_test extends \advanced_testcase {
         $this->assertObjectHasProperty('cmsummary', $data);
         $this->assertFalse(property_exists($data, 'cmlist') && !empty($data->cmlist));
         $this->assertStringContainsString('section-summary-activities', $html);
+        $this->assertStringContainsString('course-content-item-content', $html);
         $this->assertStringContainsString('section_goto', $html);
         $this->assertStringContainsString('section=' . $subsectioninfo->section, $html);
         $this->assertStringNotContainsString('Inside page', $html);
@@ -173,6 +174,68 @@ final class delegatedsection_test extends \advanced_testcase {
 
         $this->assertTrue(empty($data->onlysummary));
         $this->assertObjectHasProperty('cmlist', $data);
+        $this->assertStringContainsString('Inside page', $html);
+        $this->assertStringNotContainsString('section_goto', $html);
+    }
+
+    /**
+     * Collapsible mode uses the core subsection markup, including the collapse toggle.
+     */
+    public function test_collapsible_uses_core_section_markup(): void {
+        [$course, $format, $parentsection, $subsectioninfo] = $this->create_summary_subsection();
+
+        global $section;
+        $section = $subsectioninfo;
+        $format->update_section_format_options([
+            'id' => $subsectioninfo->id,
+            'displaymode' => \format_onetopic::SUBSECTIONSDISPLAY_COLLAPSIBLE,
+        ]);
+        rebuild_course_cache($course->id, true);
+        $format = course_get_format($course);
+        $subsectioninfo = get_fast_modinfo($course)->get_section_info_by_id($subsectioninfo->id, MUST_EXIST);
+
+        [, $html] = $this->render_subsection(
+            $course,
+            $format,
+            $subsectioninfo,
+            $parentsection->section,
+            false
+        );
+
+        $this->assertStringContainsString('sectiontoggler', $html);
+        $this->assertStringContainsString('section-content-inner', $html);
+        $this->assertStringContainsString('course-content-item-content', $html);
+        $this->assertStringContainsString('icons-collapse-expand', $html);
+        $this->assertStringContainsString('Inside page', $html);
+        $this->assertStringContainsString('subsection-display-collapsible', $html);
+    }
+
+    /**
+     * Editing a collapsible subsection keeps the core collapse markup.
+     */
+    public function test_editing_collapsible_keeps_core_markup(): void {
+        [$course, $format, $parentsection, $subsectioninfo] = $this->create_summary_subsection();
+
+        global $section;
+        $section = $subsectioninfo;
+        $format->update_section_format_options([
+            'id' => $subsectioninfo->id,
+            'displaymode' => \format_onetopic::SUBSECTIONSDISPLAY_COLLAPSIBLE,
+        ]);
+        rebuild_course_cache($course->id, true);
+        $format = course_get_format($course);
+        $subsectioninfo = get_fast_modinfo($course)->get_section_info_by_id($subsectioninfo->id, MUST_EXIST);
+
+        [, $html] = $this->render_subsection(
+            $course,
+            $format,
+            $subsectioninfo,
+            $parentsection->section,
+            true
+        );
+
+        $this->assertStringContainsString('sectiontoggler', $html);
+        $this->assertStringContainsString('section-content-inner', $html);
         $this->assertStringContainsString('Inside page', $html);
         $this->assertStringNotContainsString('section_goto', $html);
     }

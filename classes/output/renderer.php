@@ -114,21 +114,24 @@ class renderer extends section_renderer {
      */
     public function render_delegatedsection($widget) {
         $displaymode = $widget->get_displaymode();
-        $template = 'format_onetopic/local/subsectionmodes/';
-
-        if ($this->page->user_is_editing() || empty($displaymode) || $displaymode === 'summary') {
-            // When editing, always use the default summary mode to avoid confusion.
-            $template .= 'summary';
-            $realwidget = $widget;
-        } else {
-            $template .= $displaymode;
-
-            $widget->load_onesection();
-            $realwidget = $widget->onesection;
+        $allowedmodes = [
+            \format_onetopic::SUBSECTIONSDISPLAY_LIST,
+            \format_onetopic::SUBSECTIONSDISPLAY_SUMMARY,
+            \format_onetopic::SUBSECTIONSDISPLAY_COLLAPSIBLE,
+        ];
+        if (!in_array($displaymode, $allowedmodes, true)) {
+            $displaymode = \format_onetopic::SUBSECTIONSDISPLAY_LIST;
         }
 
-        $data = $realwidget->export_for_template($this);
+        $data = $widget->export_for_template($this);
+        $output = $this->render_from_template('format_onetopic/local/subsectionmodes/' . $displaymode, $data);
 
-        return $this->render_from_template($template, $data);
+        // Section-level subsection appearance CSS (specific selector by section ID).
+        $subsectioncss = $widget->get_appearance_css();
+        if (!empty($subsectioncss)) {
+            $output = '<style type="text/css">' . $subsectioncss . '</style>' . $output;
+        }
+
+        return $output;
     }
 }

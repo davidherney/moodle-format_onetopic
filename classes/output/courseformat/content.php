@@ -108,6 +108,17 @@ class content extends content_base {
 
         $data->singlesection = array_shift($data->sections);
 
+        $modinfo = $format->get_modinfo();
+        $sectioninfo = $modinfo->get_section_info($currentsection);
+
+        // The subsection page must use the delegated-section widget so appearance CSS and markup apply.
+        if ($sectioninfo && $sectioninfo->is_delegated()) {
+            $delegatedclass = $format->get_output_classname('content\\delegatedsection');
+            $delegated = new $delegatedclass($format, $sectioninfo);
+            $data->singlesectionhtml = $output->render($delegated);
+            $data->singlesection = null;
+        }
+
         if ($this->hasaddsection) {
             $addsection = new $this->addsectionclass($format);
             $data->numsections = $addsection->export_for_template($output);
@@ -116,6 +127,12 @@ class content extends content_base {
         if ($format->show_editor()) {
             $bulkedittools = new $this->bulkedittoolsclass($format);
             $data->bulkedittools = $bulkedittools->export_for_template($output);
+        }
+
+        $resourcelayout = \format_onetopic\local\appearances::get_resourcelayout($format, $sectioninfo);
+
+        if ($resourcelayout != 'default') {
+            $data->resourcelayout = $resourcelayout;
         }
 
         return $data;

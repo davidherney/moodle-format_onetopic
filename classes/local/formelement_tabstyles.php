@@ -169,21 +169,67 @@ class format_onetopic_tabstyles_form_element extends MoodleQuickForm_textarea {
             ];
         }
 
+        $expanded = !empty($this->getAttribute('hidetoggle'));
+
+        $tabviews = [
+            [
+                'key' => 'default',
+                'label' => get_string('tabsview_default', 'format_onetopic'),
+                'cssclass' => '',
+                'active' => true,
+            ],
+            [
+                'key' => 'vertical',
+                'label' => get_string('tabsview_vertical', 'format_onetopic'),
+                'cssclass' => 'verticaltabs',
+                'active' => false,
+            ],
+            [
+                'key' => 'oneline',
+                'label' => get_string('tabsview_oneline', 'format_onetopic'),
+                'cssclass' => 'onelinetabs',
+                'active' => false,
+            ],
+            [
+                'key' => 'verticalall',
+                'label' => get_string('tabsview_verticalall', 'format_onetopic'),
+                'cssclass' => 'verticaltabs verticalalltabs',
+                'active' => false,
+                'hassubtabs' => true,
+            ],
+        ];
+
+        $previewlayout = \format_onetopic\local\appearances::get_preview_layout();
+        foreach ($tabviews as $index => $view) {
+            $tabviews[$index]['samplelists'] = \format_onetopic\local\appearances::get_sample_preview_lists(
+                $OUTPUT,
+                $previewlayout,
+                'tab' . $view['key']
+            );
+        }
+
         $context = (object) [
             'id' => $this->getAttribute('id'),
             'name' => $this->getAttribute('name'),
             'value' => $this->getValue(),
             'tabs' => $tabslist,
             'secondrow' => $secondtabslist,
+            'tabviews' => $tabviews,
+            'previewlayoutclass' => $previewlayout === 'default' ? '' : 'resourcelayout_' . $previewlayout,
             'tabsviewclass' => 'verticaltabs',
             'colorpicker' => $cp->output_html(''),
             'csssizeoptions' => $csssizeoptions,
             'cssunits' => $cssunits,
             'tabiconoptions' => $tabiconoptions,
+            'expanded' => $expanded,
+            'modalid' => 'onetopic-styleswindow',
+            'modaltitle' => get_string('tabstylestitle', 'format_onetopic'),
+            'showtabicon' => true,
         ];
         $element = $OUTPUT->render_from_template('format_onetopic/formelement_tabstyles', $context);
 
         $PAGE->requires->js_call_amd('format_onetopic/tabstyles', 'init');
+        $PAGE->requires->js_call_amd('format_onetopic/previewlayout', 'init');
 
         return $element;
     }

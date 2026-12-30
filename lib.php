@@ -104,6 +104,13 @@ class format_onetopic extends core_courseformat\base {
     /** @var string Subsection display mode: collapsible */
     const SUBSECTIONSDISPLAY_COLLAPSIBLE = 'collapsible';
 
+    /** @var array List of available resource layouts visualizations */
+    const RESOURCESLAYOUTS = [
+        'default',
+        'inline',
+        'cards',
+    ];
+
     /** @var bool If the class was previously instanced, in one execution cycle */
     private static $loaded = false;
 
@@ -661,10 +668,29 @@ class format_onetopic extends core_courseformat\base {
                     'default' => 2,
                     'type' => PARAM_INT,
                 ],
+                'customappearancesection' => [
+                    'default' => '',
+                    'type' => PARAM_TEXT,
+                ],
+                'customappearancesubsection' => [
+                    'default' => '',
+                    'type' => PARAM_TEXT,
+                ],
+                'resourcelayout' => [
+                    'default' => '',
+                    'type' => PARAM_TEXT,
+                ],
             ];
         }
 
         if ($foreditform && !isset($courseformatoptions['coursedisplay']['label'])) {
+            $courseid = $this->get_courseid();
+            $customappearancesections = format_onetopic\local\appearances::get_availables_appearances($courseid);
+            $customappearancesubsections = format_onetopic\local\appearances::get_availables_appearances($courseid, true);
+
+            $customappearancesections = ['' => new lang_string('none')] + $customappearancesections;
+            $customappearancesubsections = ['' => new lang_string('none')] + $customappearancesubsections;
+
             $courseformatoptionsedit = [
                 'hiddensections' => [
                     'label' => new lang_string('hiddensections'),
@@ -771,6 +797,27 @@ class format_onetopic extends core_courseformat\base {
                         ],
                     ],
                 ],
+                'customappearancesection' => [
+                    'label' => get_string('customappearancebysections', 'format_onetopic'),
+                    'help' => 'customappearancebysections',
+                    'help_component' => 'format_onetopic',
+                    'element_type' => 'select',
+                    'element_attributes' => [$customappearancesections],
+                ],
+                'customappearancesubsection' => [
+                    'label' => get_string('customappearancebysubsections', 'format_onetopic'),
+                    'help' => 'customappearancebysubsections',
+                    'help_component' => 'format_onetopic',
+                    'element_type' => 'select',
+                    'element_attributes' => [$customappearancesubsections],
+                ],
+                'resourcelayout' => [
+                    'label' => get_string('resourcelayout', 'format_onetopic'),
+                    'help' => 'resourcelayout',
+                    'help_component' => 'format_onetopic',
+                    'element_type' => 'select',
+                    'element_attributes' => [self::get_resourcelayout_options()],
+                ],
             ];
             $courseformatoptions = array_merge_recursive($courseformatoptions, $courseformatoptionsedit);
         }
@@ -820,16 +867,42 @@ class format_onetopic extends core_courseformat\base {
                 $elements[] = $element;
 
                 if (empty($onetopicconfig->useoldstylescontrol)) {
-                    $mform->removeElement('tabstyles');
-                    MoodleQuickForm::registerElementType(
-                        'tabstyles',
-                        $CFG->dirroot . '/course/format/onetopic/classes/local/formelement_tabstyles.php',
-                        'format_onetopic_tabstyles_form_element'
-                    );
-                    $element = $mform->addElement('tabstyles', 'tabstyles', get_string('tabstyles', 'format_onetopic'));
+                    if ($mform->elementExists('tabstyles')) {
+                        $mform->removeElement('tabstyles');
+                        MoodleQuickForm::registerElementType(
+                            'tabstyles',
+                            $CFG->dirroot . '/course/format/onetopic/classes/local/formelement_tabstyles.php',
+                            'format_onetopic_tabstyles_form_element'
+                        );
+                        $element = $mform->addElement(
+                            'tabstyles',
+                            'tabstyles',
+                            get_string('tabstyles', 'format_onetopic')
+                        );
 
-                    $elements[] = $element;
+                        $elements[] = $element;
+                    }
                 }
+            }
+
+            if (
+                $onetopicconfig->enablecustomstyles
+                && empty($onetopicconfig->useoldstylescontrol)
+                && $mform->elementExists('sectionstyles')
+            ) {
+                $mform->removeElement('sectionstyles');
+                MoodleQuickForm::registerElementType(
+                    'sectionstyles',
+                    $CFG->dirroot . '/course/format/onetopic/classes/local/formelement_sectionstyles.php',
+                    'format_onetopic_sectionstyles_form_element'
+                );
+                $element = $mform->addElement(
+                    'sectionstyles',
+                    'sectionstyles',
+                    get_string('sectionstyles', 'format_onetopic')
+                );
+
+                $elements[] = $element;
             }
         }
 
@@ -873,6 +946,12 @@ class format_onetopic extends core_courseformat\base {
                         $data['usessectionsnavigation'] = $defaultconfig->defaultsectionsnavigation;
                     } else if ($key === 'usescourseindex') {
                         $data['usescourseindex'] = $defaultconfig->courseindex;
+                    } else if ($key === 'customappearancesection') {
+                        $data['customappearancesection'] = '';
+                    } else if ($key === 'customappearancesubsection') {
+                        $data['customappearancesubsection'] = '';
+                    } else if ($key === 'resourcelayout') {
+                        $data['resourcelayout'] = '';
                     }
                 }
             }
@@ -957,7 +1036,27 @@ class format_onetopic extends core_courseformat\base {
                         'type' => PARAM_RAW,
                     ];
                 }
+
+                $sectionformatoptions['sectionstyles'] = [
+                    'default' => '',
+                    'type' => PARAM_RAW,
+                ];
             }
+
+            $sectionformatoptions['customappearancebysections'] = [
+                'default' => '',
+                'type' => PARAM_TEXT,
+            ];
+
+            $sectionformatoptions['customappearancebysubsections'] = [
+                'default' => '',
+                'type' => PARAM_TEXT,
+            ];
+
+            $sectionformatoptions['resourcelayout'] = [
+                'default' => '',
+                'type' => PARAM_TEXT,
+            ];
         }
 
         if ($foreditform) {
@@ -967,6 +1066,7 @@ class format_onetopic extends core_courseformat\base {
 
             $sectionformatoptionsedit = [];
 
+            $courseid = $this->get_courseid();
             if ($subsection) {
                 $mode = get_config('format_onetopic', 'defaultsubsectionsdisplay');
                 $sectionformatoptionsedit['displaymode'] = [
@@ -984,6 +1084,31 @@ class format_onetopic extends core_courseformat\base {
                     'help' => 'displaymode',
                     'help_component' => 'format_onetopic',
                 ];
+
+                $availableappearances = format_onetopic\local\appearances::get_availables_appearances($courseid, true);
+                $availableappearances = ['' => new lang_string('none')] + $availableappearances;
+                $sectionformatoptionsedit['customappearancebysubsections'] = [
+                    'default' => '',
+                    'type' => PARAM_TEXT,
+                    'label' => get_string('customappearancebysubsections', 'format_onetopic'),
+                    'element_type' => 'select',
+                    'element_attributes' => [
+                        $availableappearances,
+                    ],
+                    'help' => 'customappearancebysubsections',
+                    'help_component' => 'format_onetopic',
+                ];
+
+                if ($onetopicconfig->enablecustomstyles && empty($onetopicconfig->useoldstylescontrol)) {
+                    $sectionformatoptionsedit['sectionstyles'] = [
+                        'default' => '',
+                        'type' => PARAM_RAW,
+                        'label' => new lang_string('sectionstyles', 'format_onetopic'),
+                        'element_type' => 'textarea',
+                        'help' => 'sectionstyles',
+                        'help_component' => 'format_onetopic',
+                    ];
+                }
             } else {
                 $sectionformatoptionsedit['level'] = [
                     'default' => 0,
@@ -1053,7 +1178,32 @@ class format_onetopic extends core_courseformat\base {
                         ];
                     }
                 }
+
+                $availableappearances = format_onetopic\local\appearances::get_availables_appearances($courseid);
+                $availableappearances = ['' => new lang_string('none')] + $availableappearances;
+
+                $sectionformatoptionsedit['customappearancebysections'] = [
+                    'default' => '',
+                    'type' => PARAM_TEXT,
+                    'label' => get_string('customappearancebysections', 'format_onetopic'),
+                    'element_type' => 'select',
+                    'element_attributes' => [
+                        $availableappearances,
+                    ],
+                    'help' => 'customappearancebysections',
+                    'help_component' => 'format_onetopic',
+                ];
             }
+
+            $sectionformatoptionsedit['resourcelayout'] = [
+                'default' => '',
+                'type' => PARAM_TEXT,
+                'label' => new lang_string('resourcelayout', 'format_onetopic'),
+                'element_type' => 'select',
+                'element_attributes' => [self::get_resourcelayout_options()],
+                'help' => 'resourcelayout',
+                'help_component' => 'format_onetopic',
+            ];
 
             return $sectionformatoptionsedit;
         }
@@ -1318,6 +1468,36 @@ class format_onetopic extends core_courseformat\base {
     #[\Override]
     public static function uses_linear_navigation(): bool {
         return true;
+    }
+
+    /**
+     * Returns the list of available resource layouts.
+     *
+     * @param bool $singlelist List or key/label object by layout.
+     * @return array of arrays with keys 'key' and 'label' for each available resource layout.
+     */
+    public static function get_resourcelayouts($singlelist = true): array {
+        $resourcelayouts = [];
+        foreach (self::RESOURCESLAYOUTS as $layout) {
+            if ($singlelist) {
+                $resourcelayouts[$layout] = get_string('resourcelayout_' . $layout, 'format_onetopic');
+            } else {
+                $resourcelayouts[] = [
+                    'key' => $layout,
+                    'label' => get_string('resourcelayout_' . $layout, 'format_onetopic'),
+                ];
+            }
+        }
+        return $resourcelayouts;
+    }
+
+    /**
+     * Returns the resource layout options for course and section settings, including inheritance.
+     *
+     * @return array of resource layout options keyed by layout.
+     */
+    public static function get_resourcelayout_options(): array {
+        return ['' => get_string('resourcelayout_inherit', 'format_onetopic')] + self::get_resourcelayouts();
     }
 }
 

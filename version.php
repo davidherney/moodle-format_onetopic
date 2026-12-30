@@ -34,10 +34,10 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2026112600; // The current plugin version (Date: YYYYMMDDXX).
+$plugin->version = 2026122902; // The current plugin version (Date: YYYYMMDDXX).
 $plugin->requires = 2026100200; // Requires this Moodle version.
 $plugin->component = 'format_onetopic'; // Full name of the plugin (used for diagnostics).
 $plugin->maturity = MATURITY_RC;
-$plugin->release = '5.3.0(SantaCruz)';
+$plugin->release = '5.3.2(SantaCruz)';
 $plugin->dependencies = ['format_topics' => 2026100500];
 $plugin->supported = [503, 503];

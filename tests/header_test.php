@@ -34,22 +34,25 @@ final class header_test extends \advanced_testcase {
      * @return string The CSS passed to the template.
      */
     private function get_generated_css(array $others): string {
-        global $DB, $PAGE;
+        global $DB, $PAGE, $section;
 
         $this->resetAfterTest();
         $this->setAdminUser();
         set_config('enablecustomstyles', 1, 'format_onetopic');
         set_config('useoldstylescontrol', 0, 'format_onetopic');
 
+        // The header::get_tabs() treats $section as a section number.
+        $section = 1;
+
         $course = $this->getDataGenerator()->create_course(['format' => 'onetopic', 'numsections' => 3]);
         foreach ($others as $number => $value) {
-            $section = get_fast_modinfo($course)->get_section_info($number + 1);
+            $sectioninfo = get_fast_modinfo($course)->get_section_info($number + 1);
             $tabstyles = json_encode(['default' => ['others' => $value]]);
             // Write directly so the test does not depend on section_format_options() static cache.
             $DB->insert_record('course_format_options', [
                 'courseid' => $course->id,
                 'format' => 'onetopic',
-                'sectionid' => $section->id,
+                'sectionid' => $sectioninfo->id,
                 'name' => 'tabstyles',
                 'value' => $tabstyles,
             ]);

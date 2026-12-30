@@ -72,6 +72,12 @@
             {{> core_courseformat/local/content/sectionnavigation }}
         {{/ core_courseformat/local/content/sectionnavigation }}
     {{/sectionnavigation}}
+    {{#singlesectionhtml}}
+    <div class="{{format}}">
+        {{{singlesectionhtml}}}
+    </div>
+    {{/singlesectionhtml}}
+    {{^singlesectionhtml}}
     <ul class="{{format}}">
     {{#singlesection}}
         {{$ format_onetopic/local/content/section }}
@@ -79,6 +85,7 @@
         {{/ format_onetopic/local/content/section }}
     {{/singlesection}}
     </ul>
+    {{/singlesectionhtml}}
     {{#sectionselector}}
         {{$ core_courseformat/local/content/sectionselector }}
             {{> core_courseformat/local/content/sectionselector }}

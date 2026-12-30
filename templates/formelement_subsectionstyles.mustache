@@ -1,0 +1,182 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_onetopic/formelement_subsectionstyles
+
+    Form element template for subsection styles.
+
+    Context variables required for this template:
+    * name - form element name
+    * id - element id
+    * value - element value
+    * subsectionviews - array of view objects with key, label, active, islist, issummary, iscollapsible
+    * sampleactivities - array of activity objects with modname, iconclass, icon, label
+
+    Example context (json):
+    {
+        "name": "configdata",
+        "id": "configdata0",
+        "value": "",
+        "cssunits": [
+            { "value": "px", "label": "px" }
+        ],
+        "csssizeoptions": [ "8", "10", "12" ],
+        "colorpicker": "",
+        "modalid": "onetopic-styleswindow",
+        "modaltitle": "Configure subsection styles",
+        "showtabicon": false,
+        "testingmode": true,
+        "expandedchevron": "<i class=\"icon\"></i>",
+        "collapsedchevron": "<i class=\"icon\"></i>",
+        "collapsedchevronrtl": "<i class=\"icon\"></i>",
+        "gotosectionicon": "<i class=\"icon\"></i>",
+        "gotosectioniconrtl": "<i class=\"icon\"></i>",
+        "activitiesicon": "<i class=\"icon\"></i>",
+        "sampleactivitiescount": 3,
+        "subsectionviews": [
+            { "key": "list", "label": "List", "active": true, "islist": true },
+            { "key": "summary", "label": "Summary", "active": false, "issummary": true },
+            { "key": "collapsible", "label": "Collapsible", "active": false, "iscollapsible": true }
+        ],
+        "sampleactivities": [
+            { "modname": "forum", "iconclass": "collaboration", "icon": "<i class=\"icon\"></i>", "label": "Discussion forum" },
+            { "modname": "page", "iconclass": "content", "icon": "<i class=\"icon\"></i>", "label": "Content page" },
+            { "modname": "quiz", "iconclass": "assessment", "icon": "<i class=\"icon\"></i>", "label": "Assessment quiz" }
+        ]
+    }
+}}
+<div id="onetopic-subsectionstyles" class="defaultsnext format-onetopic">
+    <div id="subsection-tree-start">
+    {{!
+        Input to save the configured styles.
+    }}
+        <textarea name="{{name}}" id="{{id}}" class="savecontrol hidden">{{value}}</textarea>
+
+        <div class="subsectionstyleset-buttons">
+            <button type="button" id="subsectionstylesetdefault" class="btn btn-secondary">{{#str}} subsectionstylesetdefault, format_onetopic {{/str}}</button>
+            <button type="button" id="subsectionstylesetactivityitem" class="btn btn-secondary">{{#str}} subsectionstylesetactivityitem, format_onetopic {{/str}}</button>
+            <button type="button" id="subsectionstyleclear" class="btn btn-warning">{{#str}} tabstyleclear, format_onetopic {{/str}}</button>
+        </div>
+        <p>{{#str}} subsectionstylebuttons_help, format_onetopic {{/str}}</p>
+
+        <ul class="nav nav-pills mb-3" id="subsectionstyles-viewpills" role="tablist">
+            {{#subsectionviews}}
+            <li class="nav-item" role="presentation">
+                <a class="nav-link {{#active}}active{{/active}}" id="pill-subsection-{{key}}" data-toggle="pill" href="#subsectionview-{{key}}" role="tab" aria-controls="subsectionview-{{key}}" aria-selected="{{#active}}true{{/active}}{{^active}}false{{/active}}">{{label}}</a>
+            </li>
+            {{/subsectionviews}}
+        </ul>
+        <div class="tab-content" id="subsectionstyles-viewcontent">
+            {{#subsectionviews}}
+            <div class="tab-pane fade {{#active}}show active{{/active}}" id="subsectionview-{{key}}" role="tabpanel" aria-labelledby="pill-subsection-{{key}}">
+                <div class="subsection-styles-preview course-content">
+                    <div class="onetopic">
+                    <ul class="p-0">
+                        <li class="section course-section main {{#issummary}}section-summary{{/issummary}} delegated-section clearfix {{previewlayoutclass}}" data-preview-layout-target style="list-style:none;">
+                            <div class="section-item subsection-preview-container">
+                                {{#islist}}
+                                {{! List mode: section title as plain heading with link, content always visible. }}
+                                <div class="course-section-header d-flex" data-for="section_title">
+                                    <h3 class="h4 sectionname">
+                                        <a href="#" onclick="return false;">{{#str}} samplesubsection, format_onetopic {{/str}}</a>
+                                    </h3>
+                                    <div data-region="sectionbadges" class="sectionbadges d-flex align-items-center"></div>
+                                </div>
+                                <div class="content course-content-item-content show">
+                                    <div data-for="sectioninfo"></div>
+                                    <div class="section-content-inner">
+                                        {{> format_onetopic/formelement_sampleactivities}}
+                                    </div>
+                                </div>
+                                {{/islist}}
+
+                                {{#issummary}}
+                                {{! Summary mode: section title with go-to link and activity count summary. }}
+                                <div class="course-section-header d-flex" data-for="section_title">
+                                    <h3 class="h4 sectionname">
+                                        <a href="#" onclick="return false;">{{#str}} samplesubsection, format_onetopic {{/str}}</a>
+                                    </h3>
+                                    <div data-region="sectionbadges" class="sectionbadges d-flex align-items-center"></div>
+                                    <div class="section_goto bulk-hidden ms-auto">
+                                        <a href="#" onclick="return false;" class="btn btn-icon d-flex"
+                                            title="{{#str}}gotosection, course, {{#str}}samplesubsection, format_onetopic{{/str}}{{/str}}">
+                                            <span class="dir-rtl-hide">{{{gotosectionicon}}}</span>
+                                            <span class="dir-ltr-hide">{{{gotosectioniconrtl}}}</span>
+                                            <span class="visually-hidden">
+                                                {{#str}}gotosection, course, {{#str}}samplesubsection, format_onetopic{{/str}}{{/str}}
+                                            </span>
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="content course-content-item-content">
+                                    <div data-for="sectioninfo"></div>
+                                    <div class="section-content-inner">
+                                        <div class="section-summary-activities d-flex">
+                                            <div class="d-flex align-items-center">
+                                                {{{activitiesicon}}}{{#str}} totalactivities, course, {{sampleactivitiescount}} {{/str}}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {{/issummary}}
+
+                                {{#iscollapsible}}
+                                {{! Collapsible mode: toggle button + title, content collapsible. }}
+                                <div class="course-section-header d-flex" data-for="section_title">
+                                    <div class="d-flex align-items-center position-relative">
+                                        <a role="button"
+                                            data-for="sectiontoggler"
+                                            href="#subsectionstyles-collapsible-content"
+                                            class="btn btn-icon me-3 icons-collapse-expand"
+                                            aria-expanded="true"
+                                            aria-controls="subsectionstyles-collapsible-content"
+                                            aria-label="{{#str}} samplesubsection, format_onetopic {{/str}}">
+                                            <span class="expanded-icon icon-no-margin p-2" title="{{#str}} collapse, core {{/str}}">
+                                                {{{expandedchevron}}}
+                                                <span class="visually-hidden">{{#str}} collapse, core {{/str}}</span>
+                                            </span>
+                                            <span class="collapsed-icon icon-no-margin p-2" title="{{#str}} expand, core {{/str}}">
+                                                <span class="dir-rtl-hide">{{{collapsedchevron}}}</span>
+                                                <span class="dir-ltr-hide">{{{collapsedchevronrtl}}}</span>
+                                                <span class="visually-hidden">{{#str}} expand, core {{/str}}</span>
+                                            </span>
+                                        </a>
+                                        <h4 class="h4 sectionname course-content-item d-flex align-self-stretch align-items-center mb-0">
+                                            <a href="#" onclick="return false;">{{#str}} samplesubsection, format_onetopic {{/str}}</a>
+                                        </h4>
+                                    </div>
+                                    <div data-region="sectionbadges" class="sectionbadges d-flex align-items-center"></div>
+                                </div>
+                                <div id="subsectionstyles-collapsible-content" class="content course-content-item-content collapse show">
+                                    <div data-for="sectioninfo"></div>
+                                    <div class="section-content-inner">
+                                        {{> format_onetopic/formelement_sampleactivities}}
+                                    </div>
+                                </div>
+                                {{/iscollapsible}}
+                            </div>
+                        </li>
+                    </ul>
+                    </div>
+                </div>
+            </div>
+            {{/subsectionviews}}
+        </div>
+
+        {{> format_onetopic/formelement_stylesmodal}}
+    </div>
+</div>

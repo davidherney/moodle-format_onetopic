@@ -17,14 +17,17 @@
 {{!
     @template format_onetopic/local/subsectionmodes/summary
 
-    Summary card for a delegated section. The content block is local so the card stays expanded
-    and keeps the go-to-section link without using the core section content template.
+    Summary card for a delegated section. The header keeps the go-to-section link.
+    The body reuses the core section content structure, including section-content-inner.
 
     Example context (json):
     {
+        "id": 35,
+        "num": 3,
+        "onlysummary": true
     }
 }}
-{{< core_courseformat/local/content/delegatedsection }}
+{{< format_onetopic/local/content/delegatedsection }}
     {{$ core_courseformat/local/content/section/content }}
         <div class="course-section-header d-flex"
             data-for="section_title"
@@ -43,7 +46,7 @@
             {{/header}}
             {{^singleheader}}
                 {{#restrictionlock}}
-                    <div class="align-self-center ms-2">
+                    <div class="section-restrictionlock align-self-center ms-2">
                         {{#pix}}t/unlock, core{{/pix}}
                     </div>
                 {{/restrictionlock}}
@@ -82,37 +85,28 @@
                 {{/header}}
             {{/onlysummary}}
         </div>
-        <div id="coursecontentcollapseid{{id}}" class="content">
-            <div class="{{#hasavailability}}description{{/hasavailability}} my-3" data-for="sectioninfo">
+        <div id="coursecontentcollapseid{{id}}" class="content course-content-item-content">
+            <div class="{{#hasavailability}}description{{/hasavailability}}" data-for="sectioninfo">
                 {{#isstealth}}
                 <div class="alert alert-warning">
                     {{#str}} orphansectionwarning, core_courseformat {{/str}}
                 </div>
                 {{/isstealth}}
-                {{#summary}}
-                    {{^isdelegated}}
-                        {{$ core_courseformat/local/content/section/summary }}
-                            {{> core_courseformat/local/content/section/summary }}
-                        {{/ core_courseformat/local/content/section/summary }}
-                    {{/isdelegated}}
-                {{/summary}}
                 {{#availability}}
                     {{$ core_courseformat/local/content/section/availability }}
                         {{> core_courseformat/local/content/section/availability }}
                     {{/ core_courseformat/local/content/section/availability }}
                 {{/availability}}
             </div>
-            {{#cmsummary}}
-                {{$ core_courseformat/local/content/section/cmsummary }}
-                    {{> core_courseformat/local/content/section/cmsummary }}
-                {{/ core_courseformat/local/content/section/cmsummary }}
-            {{/cmsummary}}
-            {{#cmlist}}
-                {{$ core_courseformat/local/content/section/cmlist }}
-                    {{> core_courseformat/local/content/section/cmlist }}
-                {{/ core_courseformat/local/content/section/cmlist }}
-            {{/cmlist}}
-            {{{cmcontrols}}}
+            <div class="section-content-inner">
+                {{#cmsummary}}
+                    {{$ core_courseformat/local/content/section/cmsummary }}
+                        {{> core_courseformat/local/content/section/cmsummary }}
+                    {{/ core_courseformat/local/content/section/cmsummary }}
+                {{/cmsummary}}
+                {{{cmlisthtml}}}
+                {{{cmcontrols}}}
+            </div>
         </div>
     {{/ core_courseformat/local/content/section/content }}
-{{/ core_courseformat/local/content/delegatedsection}}
+{{/ format_onetopic/local/content/delegatedsection }}

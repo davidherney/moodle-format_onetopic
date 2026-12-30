@@ -17,57 +17,20 @@
 {{!
     @template format_onetopic/local/subsectionmodes/collapsible
 
-    List template for subsection mode.
+    Collapsible subsection using the core section content template.
+    Only the activity list is overridden so Onetopic resource layouts can be injected.
 
     Example context (json):
     {
+        "cmlisthtml": "<ul class=\"section\" data-for=\"cmlist\"></ul>"
     }
 }}
-{{< core_courseformat/local/content/delegatedsection }}
+{{< format_onetopic/local/content/delegatedsection }}
     {{$ core_courseformat/local/content/section/content }}
-        <div class="course-section-header d-flex"
-            data-for="section_title"
-            data-id="{{id}}"
-            data-number="{{num}}"
-        >
-           {{#header}}
-                {{$ core_courseformat/local/content/section/header }}
-                    {{> core_courseformat/local/content/section/header }}
-                {{/ core_courseformat/local/content/section/header }}
-            {{/header}}
-        </div>
-        <div id="coursecontentcollapseid{{id}}"
-            class="content course-content-item-content collapse {{^contentcollapsed}}show{{/contentcollapsed}}">
-            <div class="{{#hasavailability}}description{{/hasavailability}} my-3" data-for="sectioninfo">
-                {{#isstealth}}
-                <div class="alert alert-warning">
-                    {{#str}} orphansectionwarning, core_courseformat {{/str}}
-                </div>
-                {{/isstealth}}
-                {{#summary}}
-                    {{^isdelegated}}
-                        {{$ core_courseformat/local/content/section/summary }}
-                            {{> core_courseformat/local/content/section/summary }}
-                        {{/ core_courseformat/local/content/section/summary }}
-                    {{/isdelegated}}
-                {{/summary}}
-                {{#availability}}
-                    {{$ core_courseformat/local/content/section/availability }}
-                        {{> core_courseformat/local/content/section/availability }}
-                    {{/ core_courseformat/local/content/section/availability }}
-                {{/availability}}
-            </div>
-            {{#cmsummary}}
-                {{$ core_courseformat/local/content/section/cmsummary }}
-                    {{> core_courseformat/local/content/section/cmsummary }}
-                {{/ core_courseformat/local/content/section/cmsummary }}
-            {{/cmsummary}}
-            {{#cmlist}}
-                {{$ core_courseformat/local/content/section/cmlist }}
-                    {{> core_courseformat/local/content/section/cmlist }}
-                {{/ core_courseformat/local/content/section/cmlist }}
-            {{/cmlist}}
-            {{{cmcontrols}}}
-        </div>
+        {{< core_courseformat/local/content/section/content }}
+            {{$ core_courseformat/local/content/section/cmlist }}
+                {{{cmlisthtml}}}
+            {{/ core_courseformat/local/content/section/cmlist }}
+        {{/ core_courseformat/local/content/section/content }}
     {{/ core_courseformat/local/content/section/content }}
-{{/ core_courseformat/local/content/delegatedsection}}
+{{/ format_onetopic/local/content/delegatedsection }}

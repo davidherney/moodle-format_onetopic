@@ -86,7 +86,7 @@
     }
 }}
 <div id="coursecontentcollapseid{{id}}"
-    class="content {{^iscoursedisplaymultipage}}{{^sitehome}}{{^displayonesection}}course-content-item-content collapse {{^contentcollapsed}}show{{/contentcollapsed}}{{/displayonesection}}{{/sitehome}}{{/iscoursedisplaymultipage}}">
+    class="content {{^iscoursedisplaymultipage}}{{^sitehome}}{{^displayonesection}}course-content-item-content collapse {{^contentcollapsed}}show{{/contentcollapsed}}{{/displayonesection}}{{/sitehome}}{{/iscoursedisplaymultipage}} {{#resourcelayout}}resourcelayout_{{.}}{{/resourcelayout}}">
     <div class="{{#hasavailability}}description{{/hasavailability}} my-3" data-for="sectioninfo">
         {{#availability}}
             {{$ core_courseformat/local/content/section/availability }}
@@ -106,10 +106,6 @@
             {{> core_courseformat/local/content/section/cmsummary }}
         {{/ core_courseformat/local/content/section/cmsummary }}
     {{/cmsummary}}
-    {{#cmlist}}
-        {{$ core_courseformat/local/content/section/cmlist }}
-            {{> core_courseformat/local/content/section/cmlist }}
-        {{/ core_courseformat/local/content/section/cmlist }}
-    {{/cmlist}}
+    {{{cmlisthtml}}}
     {{{cmcontrols}}}
 </div>

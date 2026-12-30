@@ -17,57 +17,69 @@
 {{!
     @template format_onetopic/local/subsectionmodes/list
 
-    List template for subsection mode.
+    Always-expanded subsection with a plain title. The body reuses the core section
+    content structure, including section-content-inner.
 
     Example context (json):
     {
+        "id": 35,
+        "num": 3,
+        "cmlisthtml": "<ul class=\"section\" data-for=\"cmlist\"></ul>"
     }
 }}
-{{< core_courseformat/local/content/delegatedsection }}
+{{< format_onetopic/local/content/delegatedsection }}
     {{$ core_courseformat/local/content/section/content }}
         <div class="course-section-header d-flex"
             data-for="section_title"
             data-id="{{id}}"
             data-number="{{num}}"
         >
+            {{#singleheader}}
+                <h3 id="sectionid-{{id}}-title" class="h4 sectionname">
+                    {{{title}}}
+                </h3>
+            {{/singleheader}}
             {{#header}}
                 <h3 id="sectionid-{{id}}-title" class="h4 sectionname">
                     {{{title}}}
                 </h3>
             {{/header}}
+            {{^singleheader}}
+                {{#restrictionlock}}
+                    <div class="section-restrictionlock align-self-center ms-2">
+                        {{#pix}}t/unlock, core{{/pix}}
+                    </div>
+                {{/restrictionlock}}
+            {{/singleheader}}
+            <div data-region="sectionbadges" class="sectionbadges d-flex align-items-center">
+                {{$ core_courseformat/local/content/section/badges }}
+                    {{> core_courseformat/local/content/section/badges }}
+                {{/ core_courseformat/local/content/section/badges }}
+            </div>
+            {{#controlmenu}}
+                {{$ core_courseformat/local/content/section/controlmenu }}
+                    {{> core_courseformat/local/content/section/controlmenu }}
+                {{/ core_courseformat/local/content/section/controlmenu }}
+            {{/controlmenu}}
         </div>
         <div id="coursecontentcollapseid{{id}}"
             class="content course-content-item-content show">
-            <div class="{{#hasavailability}}description{{/hasavailability}} my-3" data-for="sectioninfo">
+            <div class="{{#hasavailability}}description{{/hasavailability}}" data-for="sectioninfo">
                 {{#isstealth}}
                 <div class="alert alert-warning">
                     {{#str}} orphansectionwarning, core_courseformat {{/str}}
                 </div>
                 {{/isstealth}}
-                {{#summary}}
-                    {{^isdelegated}}
-                        {{$ core_courseformat/local/content/section/summary }}
-                            {{> core_courseformat/local/content/section/summary }}
-                        {{/ core_courseformat/local/content/section/summary }}
-                    {{/isdelegated}}
-                {{/summary}}
                 {{#availability}}
                     {{$ core_courseformat/local/content/section/availability }}
                         {{> core_courseformat/local/content/section/availability }}
                     {{/ core_courseformat/local/content/section/availability }}
                 {{/availability}}
             </div>
-            {{#cmsummary}}
-                {{$ core_courseformat/local/content/section/cmsummary }}
-                    {{> core_courseformat/local/content/section/cmsummary }}
-                {{/ core_courseformat/local/content/section/cmsummary }}
-            {{/cmsummary}}
-            {{#cmlist}}
-                {{$ core_courseformat/local/content/section/cmlist }}
-                    {{> core_courseformat/local/content/section/cmlist }}
-                {{/ core_courseformat/local/content/section/cmlist }}
-            {{/cmlist}}
-            {{{cmcontrols}}}
+            <div class="section-content-inner">
+                {{{cmlisthtml}}}
+                {{{cmcontrols}}}
+            </div>
         </div>
     {{/ core_courseformat/local/content/section/content }}
-{{/ core_courseformat/local/content/delegatedsection}}
+{{/ format_onetopic/local/content/delegatedsection }}

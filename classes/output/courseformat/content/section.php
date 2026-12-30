@@ -27,6 +27,7 @@ namespace format_onetopic\output\courseformat\content;
 use core\output\renderer_base;
 use core_courseformat\base as course_format;
 use core_courseformat\output\local\content\section as section_base;
+use format_onetopic\local\appearances;
 use stdClass;
 
 /**
@@ -88,6 +89,20 @@ class section extends section_base {
 
         if (!$this->insection) {
             $data->contentcollapsed = false;
+        }
+
+        $data->resourcelayout = appearances::get_resourcelayout($format, $section);
+        $appearancecode = appearances::get_appearance_uniquecode($format, $section);
+        if (!empty($appearancecode)) {
+            $data->appearancecode = $appearancecode;
+        }
+        if (isset($data->cmlist) && is_object($data->cmlist)) {
+            $data->cmlisthtml = $output->render_from_template(
+                appearances::get_resourcelayout_template($data->resourcelayout),
+                $data->cmlist
+            );
+        } else {
+            $data->cmlisthtml = '';
         }
 
         $format->subsectionmode = false;

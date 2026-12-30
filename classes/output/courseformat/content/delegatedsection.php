@@ -26,6 +26,7 @@ namespace format_onetopic\output\courseformat\content;
 
 use core\output\renderer_base;
 use core_courseformat\output\local\content\delegatedsection as delegatedsection_base;
+use format_onetopic\local\appearances;
 use stdClass;
 
 /**
@@ -36,20 +37,6 @@ use stdClass;
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class delegatedsection extends delegatedsection_base {
-    /**
-     * @var section The onetopic section output instance.
-     */
-    public $onesection;
-
-    /**
-     * Load the section according to the current format because the delegated class is not aware of the specific format.
-     *
-     */
-    public function load_onesection() {
-        $this->onesection = new \format_onetopic\output\courseformat\content\section($this->format, $this->section);
-        $this->onesection->insection = true;
-    }
-
     /**
      * Get the display mode of the delegated section.
      *
@@ -67,16 +54,104 @@ class delegatedsection extends delegatedsection_base {
     }
 
     /**
+     * Get the resource layout for this delegated section.
+     *
+     * @return string The resolved resource layout key, or 'default'.
+     */
+    public function get_resourcelayout(): string {
+        return \format_onetopic\local\appearances::get_resourcelayout($this->format, $this->section);
+    }
+
+    /**
+     * Get the resolved appearance uniquecode for this delegated section.
+     *
+     * @return string The resolved uniquecode, or empty string if none.
+     */
+    public function get_appearance_uniquecode(): string {
+        return \format_onetopic\local\appearances::get_appearance_uniquecode($this->format, $this->section);
+    }
+
+    /**
+     * Get the CSS for a specific subsection based on its appearance configuration.
+     *
+     * @return string The CSS string, or empty if no appearance is configured.
+     */
+    public function get_appearance_css(): string {
+        $options = $this->format->get_format_options($this->section);
+        $css = '';
+
+        if (!empty($options['customappearancebysubsections'])) {
+            $styles = \format_onetopic\local\appearances::get_styles_by_uniquecode(
+                $options['customappearancebysubsections']
+            );
+            if ($styles) {
+                $css .= \format_onetopic\local\appearances::generate_subsection_css($styles, $this->section->id);
+            }
+        }
+
+        // Subsection content styles go after the appearance so they take precedence.
+        if (!empty($options['sectionstyles']) && get_config('format_onetopic', 'enablecustomstyles')) {
+            $sectionstyles = json_decode($options['sectionstyles']);
+            if (is_object($sectionstyles)) {
+                $css .= \format_onetopic\local\appearances::generate_subsection_css($sectionstyles, $this->section->id);
+            }
+        }
+
+        return $css;
+    }
+
+    /**
+     * Export this data so it can be used as the context for a mustache template.
+     *
+     * Uses the core delegated-section export and adds Onetopic layout, appearance and mode data.
+     *
+     * @param renderer_base $output The renderer calling this function.
+     * @return stdClass Data context for a mustache template.
+     */
+    public function export_for_template(renderer_base $output): stdClass {
+        $data = parent::export_for_template($output);
+
+        $displaymode = $this->get_displaymode();
+        $data->displaymode = $displaymode;
+        $data->displaymodeclass = 'subsection-display-' . $displaymode;
+
+        $resourcelayout = $this->get_resourcelayout();
+        if ($resourcelayout !== 'default') {
+            $data->resourcelayout = $resourcelayout;
+        }
+
+        $appearancecode = $this->get_appearance_uniquecode();
+        if (!empty($appearancecode)) {
+            $data->appearancecode = $appearancecode;
+        }
+
+        if (isset($data->cmlist) && is_object($data->cmlist)) {
+            $data->cmlisthtml = $output->render_from_template(
+                appearances::get_resourcelayout_template($resourcelayout),
+                $data->cmlist
+            );
+        } else {
+            $data->cmlisthtml = '';
+        }
+
+        return $data;
+    }
+
+    /**
      * Export the activity summary or the activity list for a delegated section.
      *
-     * The summary card is used when the section is not the current one and the page is not being edited or moved.
-     * The activity list is used otherwise. This does not consult get_course_display().
+     * Summary mode shows the activity counter on the parent tab when the page is not being edited or moved.
+     * List and collapsible modes always export the activity list, matching core delegated sections.
      *
      * @param stdClass $data The current section data reference.
      * @param renderer_base $output The renderer calling this function.
      * @return bool True when activity data was added.
      */
     protected function add_cm_data(stdClass &$data, renderer_base $output): bool {
+        if ($this->get_displaymode() !== \format_onetopic::SUBSECTIONSDISPLAY_SUMMARY) {
+            return parent::add_cm_data($data, $output);
+        }
+
         global $destsection, $move;
 
         $result = false;

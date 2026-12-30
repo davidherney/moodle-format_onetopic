@@ -16,6 +16,16 @@ Download zip package, extract the onetopic folder and upload this folder into co
 
 ## IN VERSION
 
+### 2026122900:
+* Apply subsection content styles after the selected appearance.
+* Resource layout inheritance for courses and sections; layout applied in summary mode.
+
+### 2026112601:
+* New Appearances system: reusable named style packs (site → course → section cascade).
+* Resource layouts: `default`, `inline`, `cards`.
+* Section/subsection content style editors.
+* Migrate site-level tabstyles JSON into a default appearance on upgrade.
+
 ### 2026112600:
 * Compatibility with Moodle 5.3.
 * Support course linear navigation (activity previous/next footer) with site setting `enablelinearnav`.
